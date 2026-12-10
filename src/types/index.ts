@@ -2,7 +2,9 @@
 // 与后端对齐的字段名，未来接真实接口时保持不变。
 
 export type GenerateType = 'image' | 'video' | 'audio'
-export type CanvasNodeKind = 'text' | 'image' | 'video' | 'character' | 'scene'
+export type CanvasNodeKind = 'text' | 'image' | 'video' | 'audio' | 'timeline' | 'subject' | 'model3d' | 'director' | 'layer' | 'note'
+// 旧类型映射（读到旧数据时兼容）：character -> subject，scene -> model3d；
+// 其它未知旧类型丢弃。见 CanvasEditorView.vue 加载处注释。
 export type AssetKind = 'image' | 'video' | 'audio' | 'doc'
 export type PlanId = 'monthly' | 'quarterly' | 'yearly' | 'team'
 
@@ -23,7 +25,8 @@ export interface WorkItem {
   likes: string
   duration?: string
   category: string
-  gradient: string
+  /** 本地通用封面图（public/covers），未给则按分类取通用封面 */
+  cover?: string
   badge?: string
   /** 调研·普查第 7/9 节：无画布的作品（双向单恋 01、我不是丧尸）没有“查看创作过程”按钮 */
   hasCanvas?: boolean
@@ -52,6 +55,8 @@ export interface CanvasNodeData {
   status?: 'idle' | 'generating' | 'done'
   progress?: number
   gradient?: string
+  /** 文本节点卡片背景色（背景色 pill 选择后写入） */
+  bgColor?: string
 }
 
 export interface CanvasEdgeData {
@@ -69,7 +74,6 @@ export interface AssetItem {
   ratio: string
   resolution: string
   prompt: string
-  gradient: string
   duration?: string
   fav: boolean
 }

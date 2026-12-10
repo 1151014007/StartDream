@@ -1,5 +1,7 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { h, ref } from 'vue'
+import { Check } from 'lucide-vue-next'
+import { toast } from 'vue-sonner'
 
 // 全局弹窗 / 抽屉状态。
 // 调研·普查第 2 节：积分超市是全屏“购买积分”页（不是弹窗），会员是弹窗；
@@ -22,14 +24,20 @@ export const useUiStore = defineStore('ui', () => {
   const showRedeem = ref(false)
   const showInvite = ref(false)
   const showLicense = ref(false)
-  // Toast：顶部中央深灰药丸 + 蓝色对勾（调研·动效专项第 11 项）。
-  // 停留时长未确认，暂定 3 秒，见注释。
+  // 客服中心：全局唯一浮钮 + 面板 + 智能客服聊天窗（见 components/SupportCenter.vue），
+  // 首页 / 画布首页 / 创作页等所有主布局页面共用，不再各页自带一份。
+  const showSupport = ref(false)
+  // Toast：改走 shadcn-vue 的 Sonner（vue-sonner），样式仍是顶部中央深灰药丸 + 蓝色对勾
+  // （调研·动效专项第 11 项）；停留时长未确认，暂定 3 秒，见注释。
+  // toastMsg 保留作兼容（不再渲染，App.vue 里改挂 <Toaster />）。
   const toastMsg = ref('')
-  let toastTimer: ReturnType<typeof setTimeout> | undefined
   function showToast(msg: string) {
     toastMsg.value = msg
-    if (toastTimer) clearTimeout(toastTimer)
-    toastTimer = setTimeout(() => { toastMsg.value = '' }, 3000) // 未确认：停留时长未测得，暂定 3 秒
+    toast(msg, {
+      duration: 3000, // 未确认：停留时长未测得，暂定 3 秒
+      icon: h('span', { style: { color: '#3b82f6', display: 'inline-flex' } }, [h(Check, { size: 16, strokeWidth: 2.5 })]),
+      style: { background: '#27272a', border: '1px solid #232838', color: '#e7e9ef', borderRadius: '9999px' },
+    })
   }
 
   function openWork(id: string) { workDetailId.value = id; showWorkDetail.value = true }
@@ -46,6 +54,7 @@ export const useUiStore = defineStore('ui', () => {
     showWorkDetail, workDetailId, showReadonlyCanvas,
     sidebarCollapsed, showPromoBanner,
     showCreditUsage, showRedeem, showInvite, showLicense,
+    showSupport,
     toastMsg, showToast,
     openWork, closeWork, closeAllModals,
   }

@@ -16,8 +16,9 @@ const routes = [
   { path: '/tools', name: 'tools', component: () => import('../views/ToolsView.vue'), meta: { layout: 'main' } },
   { path: '/install', name: 'install', component: () => import('../views/InstallView.vue'), meta: { layout: 'main' } },
   { path: '/desktop', name: 'desktop', component: () => import('../views/DesktopView.vue'), meta: { layout: 'main' } },
-  // 首页 v2 新增的 mock 占位页：即梦课堂（推荐卡试一试去向）、搜索结果页（首页搜索回车去向）
-  { path: '/academy/courses', name: 'academy', component: () => import('../views/AcademyView.vue'), meta: { layout: 'main' } },
+  // 课堂已并入探索页“即梦课堂”分类 Tab（官方课堂就是探索页的一个分类，地址 ?content=course），
+  // 本路由重定向到探索课堂 Tab，不再有独立课堂页面
+  { path: '/academy/courses', name: 'academy', redirect: { path: '/explore', query: { content: 'course' } } },
   { path: '/search-result', name: 'search-result', component: () => import('../views/SearchResultView.vue'), meta: { layout: 'main' } },
   { path: '/:pathMatch(.*)*', redirect: '/home' },
 ]

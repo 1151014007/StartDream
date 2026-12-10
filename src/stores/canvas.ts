@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { CanvasEdgeData, CanvasNodeData, CanvasProject } from '../types'
-import { mockCreateCanvas, mockGetCanvas, mockListCanvases, mockSaveCanvas } from '../api/mock'
+import { mockCreateCanvas, mockDeleteCanvas, mockGetCanvas, mockListCanvases, mockSaveCanvas } from '../api/mock'
 
 export const useCanvasStore = defineStore('canvas', () => {
   const canvases = ref<CanvasProject[]>([])
@@ -18,6 +18,17 @@ export const useCanvasStore = defineStore('canvas', () => {
     const item = await mockCreateCanvas(title)
     canvases.value.unshift(item)
     return item
+  }
+
+  // 删除画布：经 mock 层落盘，刷新后不再出现
+  async function deleteCanvas(id: string): Promise<boolean> {
+    const ok = await mockDeleteCanvas(id)
+    if (ok) {
+      const i = canvases.value.findIndex((c) => c.id === id)
+      if (i >= 0) canvases.value.splice(i, 1)
+      if (current.value?.id === id) current.value = null
+    }
+    return ok
   }
 
   async function openCanvas(id: string): Promise<CanvasProject | null> {
@@ -48,5 +59,5 @@ export const useCanvasStore = defineStore('canvas', () => {
     if (current.value) current.value.title = title
   }
 
-  return { canvases, current, saving, loaded, loadCanvases, createCanvas, openCanvas, setCurrentData, saveCurrent, renameCurrent }
+  return { canvases, current, saving, loaded, loadCanvases, createCanvas, deleteCanvas, openCanvas, setCurrentData, saveCurrent, renameCurrent }
 })

@@ -16,7 +16,7 @@
 //   GET  /api/credits              -> { balance }
 //   GET  /api/messages             -> MessageItem[]
 //   GET  /api/works?category=      -> WorkItem[]
-import type { AssetItem, CanvasProject, GenerateTask, GenerateType, MessageItem, SubjectItem, UserProfile, WorkItem } from '../types'
+import type { AssetItem, CanvasNodeData, CanvasProject, GenerateTask, GenerateType, MessageItem, SubjectItem, UserProfile, WorkItem } from '../types'
 import { ASSETS, OFFICIAL_MESSAGES, SUBJECTS, WORKS } from '../mock/data'
 
 const delay = (ms = 400) => new Promise((r) => setTimeout(r, ms))
@@ -124,3 +124,38 @@ export async function mockListWorks(category = '全部'): Promise<WorkItem[]> {
 }
 // TODO: 替换为 GET /api/credits
 export async function mockGetCredits(): Promise<number> { await delay(150); return 40 }
+
+// ---- 画布组收尾新增（2026-12-10）：删除画布、跨画布复制节点；只新增函数，不改上面已有接口 ----
+
+// TODO: 替换为 DEL /api/canvases/:id
+// 删除后立即落盘（localStorage），刷新后不再出现；不存在返回 false。
+export async function mockDeleteCanvas(id: string): Promise<boolean> {
+  await delay(200)
+  const list = loadLocalCanvases()
+  const i = list.findIndex((c) => c.id === id)
+  if (i < 0) return false
+  list.splice(i, 1)
+  persistLocalCanvases(list)
+  return true
+}
+
+// TODO: 替换为 POST /api/canvases/:id/nodes（批量复制节点）
+// 把节点复制到目标画布：新 id、防重叠位置 +40，目标画布 nodeCount 同步更新并落盘；
+// 跳到目标画布后即可看到。目标不存在返回 null。
+export async function mockCopyNodesToCanvas(targetId: string, nodes: CanvasNodeData[]): Promise<CanvasProject | null> {
+  await delay(300)
+  const list = loadLocalCanvases()
+  const target = list.find((c) => c.id === targetId)
+  if (!target) return null
+  const copies: CanvasNodeData[] = nodes.map((n) => ({
+    ...JSON.parse(JSON.stringify(n)) as CanvasNodeData,
+    id: 'n-' + uid(),
+    x: (n.x ?? 200) + 40,
+    y: (n.y ?? 120) + 40,
+  }))
+  target.data = { nodes: [...target.data.nodes, ...copies], edges: target.data.edges }
+  target.nodeCount = target.data.nodes.length
+  target.updatedAt = new Date().toISOString().slice(0, 10)
+  persistLocalCanvases(list)
+  return target
+}

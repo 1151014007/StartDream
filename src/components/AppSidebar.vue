@@ -4,7 +4,7 @@
        角标只留：画布 Hot、Seedream 5.5 New、Seed Audio 1.5 New、动效工作室 Beta；
        短剧、营销工作室无角标（普查 3.7 修正）。
        底部留空：积分/会员/消息/CLI 已移到顶部右上角（复测第 2 节修正）。 -->
-  <aside :class="['h-full bg-black border-r border-line flex flex-col shrink-0', collapsed ? 'w-[70px]' : 'w-56']">
+  <aside :class="['h-full bg-black border-r border-line flex flex-col shrink-0', collapsed ? (isGenerate ? 'w-[62px]' : 'w-[70px]') : (isGenerate ? 'w-[228px]' : 'w-56')]">
     <div class="px-3 pt-3 pb-2">
       <button class="w-full flex items-center gap-2 rounded-xl px-2 py-2 hover:bg-white/5 text-left" @click="showSpaceMenu = !showSpaceMenu">
         <span class="w-8 h-8 rounded-lg bg-accent/20 text-accent flex items-center justify-center text-sm font-bold shrink-0">星</span>
@@ -57,7 +57,19 @@
       </div>
     </nav>
 
-    <!-- 底部留空（复测第 2 节修正：积分/会员/消息不在侧边栏，在顶部右上角） -->
+    <!-- 底部：首页留空（复测第 2 节修正：积分/会员/消息在顶部右上角）；
+         生成页按创作页普查共性显示：资产库、积分超市、开通会员、消息中心、CLI、积分 40、头像。 -->
+    <div v-if="isGenerate" class="px-2 pb-1 space-y-0.5 text-sm border-t border-line pt-2">
+      <button class="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-zinc-300 hover:bg-white/5 hover:text-white text-left" @click="go('/asset')"><span class="w-5 text-center shrink-0">🗂️</span><span v-if="!collapsed" class="flex-1">资产库</span></button>
+      <button class="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-zinc-300 hover:bg-white/5 hover:text-white text-left" @click="ui.showPoints = true"><span class="w-5 text-center shrink-0">🛍️</span><span v-if="!collapsed" class="flex-1">积分超市 <span class="text-[10px] text-orange-400">低至1.2折</span></span></button>
+      <button class="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-zinc-300 hover:bg-white/5 hover:text-white text-left" @click="ui.showMembership = true"><span class="w-5 text-center shrink-0">👑</span><span v-if="!collapsed" class="flex-1">开通会员 <span class="text-[10px] text-orange-400">会员低至4.5折</span></span></button>
+      <button class="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-zinc-300 hover:bg-white/5 hover:text-white text-left" @click="openMessages"><span class="w-5 text-center shrink-0">🔔</span><span v-if="!collapsed" class="flex-1">消息中心</span></button>
+      <button class="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-zinc-300 hover:bg-white/5 hover:text-white text-left" @click="go('/install')"><span class="w-5 text-center shrink-0">⌨️</span><span v-if="!collapsed" class="flex-1">CLI</span></button>
+      <div class="flex items-center gap-2 px-2.5 py-1.5 text-xs text-zinc-400">
+        <span class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0" :style="{ background: user.user.avatarColor }">星</span>
+        <span v-if="!collapsed">积分 {{ user.user.credits }} · {{ user.user.name }}</span>
+      </div>
+    </div>
     <div class="p-2 border-t border-line">
       <button class="w-full text-left text-xs text-zinc-500 hover:text-zinc-300 px-2.5 py-1" @click="collapsed = !collapsed">{{ collapsed ? '展开侧边栏 →' : '← 收起侧边栏' }}</button>
     </div>
@@ -65,12 +77,14 @@
 </template>
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useCanvasStore } from '../stores/canvas'
 import { useUiStore } from '../stores/ui'
 import { useUserStore } from '../stores/user'
 
+const route = useRoute()
 const router = useRouter()
+const isGenerate = computed(() => route.path === '/generate')
 const canvasStore = useCanvasStore()
 const ui = useUiStore()
 const user = useUserStore()
@@ -93,6 +107,7 @@ const navModels = [
 ]
 
 function go(to: string) { router.push(to) }
+function openMessages() { ui.showMessageDrawer = true; user.clearUnread() }
 async function createCanvas() {
   const item = await canvasStore.createCanvas()
   router.push(`/canvas/${item.id}`)

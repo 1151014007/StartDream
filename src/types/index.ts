@@ -103,4 +103,8 @@ export interface ModelOption {
   tag?: string
   desc: string
   group: string
+  /** 分辨率范围（如 1.5K~4K）或时长/分辨率范围（如 4s-30s，480P~4K） */
+  range?: string
+  /** ✦ 等角标 */
+  badge?: string
 }

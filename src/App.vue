@@ -1,12 +1,14 @@
 <template>
   <div class="h-screen flex flex-col bg-ink-950 text-zinc-100 overflow-hidden">
-    <!-- 顶部促销通栏（复测第 1 节 + 普查第 1 节）：全宽约 42px，橙红渐变；
+    <!-- 顶部促销通栏（复测第 1 节 + 普查第 1 节）：首页为橙红渐变；
+         生成页为黄色渐变（创作页普查共性），文案轮播至少 3 条，右侧“去首页”按钮与 ✕ 关闭按钮。
          通栏整体、倒计时、“立即抢购”点开都是会员弹窗；右上角 × 点后消失，刷新恢复。 -->
-    <div v-if="ui.showPromoBanner && isMain" class="shrink-0 h-[42px] bg-gradient-to-r from-orange-500 via-orange-600 to-red-500 text-black text-[13px] cursor-pointer" @click="ui.showMembership = true">
+    <div v-if="ui.showPromoBanner && isMain" class="shrink-0 h-[42px] text-black text-[13px] cursor-pointer" :class="isGenerate ? 'bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-500' : 'bg-gradient-to-r from-orange-500 via-orange-600 to-red-500'" @click="ui.showMembership = true">
       <div class="h-full flex items-center justify-center gap-3 px-4">
         <span class="font-mono font-semibold shrink-0">⏱ {{ countdown }}</span>
-        <span class="truncate">团队首选 💡 顶级模型 HappyWan 全新上线，团队会员低至￥0.08/秒 ｜ SD 2.5 720P 带参考视频￥0.15/秒起 ｜ 团队年卡 4.2 折起，赠 3 个月会员，首 3 月加赠 6.05 万积分/席位/月</span>
-        <button class="shrink-0 rounded-full bg-white text-black text-xs px-3 py-1" @click.stop="ui.showMembership = true">立即抢购</button>
+        <span class="truncate">{{ bannerText }}</span>
+        <button v-if="isGenerate" class="shrink-0 rounded-full bg-black text-white text-xs px-3 py-1" @click.stop="go('/home')">去首页</button>
+        <button v-else class="shrink-0 rounded-full bg-white text-black text-xs px-3 py-1" @click.stop="ui.showMembership = true">立即抢购</button>
         <button class="shrink-0 text-lg leading-none text-black" title="关闭" @click.stop="ui.showPromoBanner = false">×</button>
       </div>
     </div>
@@ -118,6 +120,15 @@ const hoverSub2 = ref<string | null>(null)
 const countdown = ref('04 : 23 : 11 : 36')
 
 const isMain = computed(() => route.meta.layout !== 'canvas')
+const isGenerate = computed(() => route.path === '/generate')
+// 通栏文案轮播（创作页普查共性，至少 3 条；轮播间隔未测出，暂定 5 秒）
+const bannerTexts = [
+  '团队首选 💡 顶级模型 HappyWan 全新上线，团队会员低至￥0.08/秒 ｜ SD 2.5 720P 带参考视频￥0.15/秒起 ｜ 团队年卡 4.2 折起，赠 3 个月会员，首 3 月加赠 6.05 万积分/席位/月',
+  '全新音频模型一站式多模型平台 HappyWan 最高赠送 60 条低至￥0.09/秒 Seedance 2.5 Flash 低至￥0.05/秒',
+  '全年积分加赠最高 4 张延期卡 + 月得 10 万积分 SeedAudio 1.5 带参考输入 0.15 元/分钟起 Seedance 2.5 720P 带参考视频 0.16 元/秒起',
+]
+const bannerIndex = ref(0)
+const bannerText = computed(() => isGenerate.value ? bannerTexts[bannerIndex.value % bannerTexts.length] : bannerTexts[0])
 const avatarMenu = [
   { label: '个人主页', action: 'personal', hint: '' },
   { label: '积分余额', action: 'credit-usage', hint: '40' },
@@ -165,6 +176,7 @@ onMounted(() => {
     const m = Math.floor((total % 3600) / 60); const s = total % 60
     countdown.value = `${String(d).padStart(2, '0')} : ${String(h).padStart(2, '0')} : ${String(m).padStart(2, '0')} : ${String(s).padStart(2, '0')}`
   }, 1000)
+  setInterval(() => { bannerIndex.value = (bannerIndex.value + 1) % bannerTexts.length }, 5000)
   // GenerateInput 切换创作类型时同步路由
   window.addEventListener('stardream:generate-type', (e: Event) => {
     const type = (e as CustomEvent<string>).detail

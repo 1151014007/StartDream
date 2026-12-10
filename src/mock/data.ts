@@ -57,8 +57,8 @@ export const WORKS: WorkItem[] = [
   { id: 'w-mv-6', title: '【MV】仿生小狗会梦见电子天使吗？（爵士说唱《单人狗》）', author: '仿生小狗', likes: '3.6千', duration: '03:25', category: '音乐 MV', quality: '1080P' },
   // 补“秋天”搜索覆盖（mock 追加，非普查实测标题；封面复用本地通用图，不新生成）
   { id: 'w-autumn-1', title: '爬了两小时山，只为看一眼秋天', author: '秋日漫步', likes: '2.3万', duration: '00:30', category: '短片', cover: '/covers/cover-autumn.jpg', quality: '1080P' },
-  { id: 'w-autumn-2', title: '秋天会过去，不开心的事也会过去', author: '山间旅人', likes: '1.8万', duration: '00:28', category: '短片', cover: '/covers/cover-autumn.jpg', quality: '1080P' },
-  { id: 'w-autumn-3', title: '秋天的第一场落叶雨', author: '落叶集', likes: '9.6千', duration: '01:05', category: '动画', cover: '/covers/cover-autumn.jpg', quality: '1080P' },
+  { id: 'w-autumn-2', title: '秋天会过去，不开心的事也会过去', author: '山间旅人', likes: '1.8万', duration: '00:28', category: '短片', cover: '/covers/cover-landscape-forest.jpg', quality: '1080P' },
+  { id: 'w-autumn-3', title: '秋天的第一场落叶雨', author: '落叶集', likes: '9.6千', duration: '01:05', category: '动画', cover: '/covers/cover-landscape-forest.jpg', quality: '1080P' },
 ]
 
 /* 模型下拉：创作页普查实测图片态推荐模型为 7 项（第 8 个是旧记录误记，已删）；
@@ -167,29 +167,29 @@ export const TOOL_GROUPS = [
    画布作品：前 4 张标题按同一普查实测，其中只有第一张的时长 03:27 在普查中有记录，
    其余时长、作者均为通用填充（作者统一用“即梦创作者”，不编具体账号）；
    后 8 张为下拉加载补的同风格卡，标题为中性短句，非官方标题。 */
-export interface CanvasHighlight { name: string; desc: string; tone: string }
+export interface CanvasHighlight { name: string; desc: string; tone: string; cover: string }
 export const CANVAS_HIGHLIGHTS: CanvasHighlight[] = [
-  { name: '提示词反推', desc: '从图片反推提示词', tone: '#2b2118' },
-  { name: '3D导演台', desc: '3D 场景导演', tone: '#33202a' },
-  { name: '图片多角度', desc: '从多个角度查看图片', tone: '#22301f' },
-  { name: '深度动作捕捉', desc: '提取视频中的动作', tone: '#262a33' },
-  { name: '智能打光', desc: '给图片重新打光', tone: '#262626' },
-  { name: '720全景图', desc: '生成 720 度全景图', tone: '#262626' },
-  { name: '图片去背景', desc: '一键去除图片背景', tone: '#1e2b26' },
+  { name: '提示词反推', desc: '从图片反推提示词', tone: '#2b2118', cover: '/covers/ch-highlight-prompt.jpg' },
+  { name: '3D导演台', desc: '3D 场景导演', tone: '#33202a', cover: '/covers/ch-highlight-director.jpg' },
+  { name: '图片多角度', desc: '从多个角度查看图片', tone: '#22301f', cover: '/covers/ch-highlight-multiangle.jpg' },
+  { name: '深度动作捕捉', desc: '提取视频中的动作', tone: '#262a33', cover: '/covers/ch-highlight-mocap.jpg' },
+  { name: '智能打光', desc: '给图片重新打光', tone: '#262626', cover: '/covers/ch-highlight-lighting.jpg' },
+  { name: '720全景图', desc: '生成 720 度全景图', tone: '#262626', cover: '/covers/ch-highlight-panorama.jpg' },
+  { name: '图片去背景', desc: '一键去除图片背景', tone: '#1e2b26', cover: '/covers/ch-highlight-removebg.jpg' },
 ]
 
-export interface CanvasWork { id: string; title: string; author: string; duration: string; tone: string }
+export interface CanvasWork { id: string; title: string; author: string; duration: string; tone: string; cover: string }
 export const CANVAS_WORKS: CanvasWork[] = [
-  { id: 'cw-1', title: '表姐出场', author: '即梦创作者', duration: '03:27', tone: '#232323' },
-  { id: 'cw-2', title: '动物成精-老子猫咪的求娶', author: '即梦创作者', duration: '02:14', tone: '#262a33' },
-  { id: 'cw-3', title: '元宝！抓住那个小龙虾！', author: '即梦创作者', duration: '01:48', tone: '#2b2622' },
-  { id: 'cw-4', title: '礼貌有尺度……', author: '即梦创作者', duration: '03:02', tone: '#1e2b26' },
-  { id: 'cw-5', title: '城市夜跑', author: '即梦创作者', duration: '00:56', tone: '#2a2333' },
-  { id: 'cw-6', title: '海边日落', author: '即梦创作者', duration: '02:37', tone: '#33202a' },
-  { id: 'cw-7', title: '山间晨雾', author: '即梦创作者', duration: '01:22', tone: '#22301f' },
-  { id: 'cw-8', title: '街角咖啡', author: '即梦创作者', duration: '04:05', tone: '#2e2a1e' },
-  { id: 'cw-9', title: '雨后霓虹', author: '即梦创作者', duration: '02:49', tone: '#1c2b2e' },
-  { id: 'cw-10', title: '田野晚风', author: '即梦创作者', duration: '01:35', tone: '#262626' },
-  { id: 'cw-11', title: '老城巷子', author: '即梦创作者', duration: '02:58', tone: '#2b2118' },
-  { id: 'cw-12', title: '深夜食堂', author: '即梦创作者', duration: '03:19', tone: '#1f2a33' },
+  { id: 'cw-1', title: '表姐出场', author: '即梦创作者', duration: '03:27', tone: '#232323', cover: '/covers/ch-works-biaojie.jpg' },
+  { id: 'cw-2', title: '动物成精-老子猫咪的求娶', author: '即梦创作者', duration: '02:14', tone: '#262a33', cover: '/covers/ch-works-cat.jpg' },
+  { id: 'cw-3', title: '元宝！抓住那个小龙虾！', author: '即梦创作者', duration: '01:48', tone: '#2b2622', cover: '/covers/ch-works-crayfish.jpg' },
+  { id: 'cw-4', title: '礼貌有尺度……', author: '即梦创作者', duration: '03:02', tone: '#1e2b26', cover: '/covers/ch-works-limiao.jpg' },
+  { id: 'cw-5', title: '城市夜跑', author: '即梦创作者', duration: '00:56', tone: '#2a2333', cover: '/covers/ch-works-nightrun.jpg' },
+  { id: 'cw-6', title: '海边日落', author: '即梦创作者', duration: '02:37', tone: '#33202a', cover: '/covers/ch-works-seaside.jpg' },
+  { id: 'cw-7', title: '山间晨雾', author: '即梦创作者', duration: '01:22', tone: '#22301f', cover: '/covers/ch-works-mountain.jpg' },
+  { id: 'cw-8', title: '街角咖啡', author: '即梦创作者', duration: '04:05', tone: '#2e2a1e', cover: '/covers/ch-works-coffee.jpg' },
+  { id: 'cw-9', title: '雨后霓虹', author: '即梦创作者', duration: '02:49', tone: '#1c2b2e', cover: '/covers/ch-works-neon.jpg' },
+  { id: 'cw-10', title: '田野晚风', author: '即梦创作者', duration: '01:35', tone: '#262626', cover: '/covers/ch-works-field.jpg' },
+  { id: 'cw-11', title: '老城巷子', author: '即梦创作者', duration: '02:58', tone: '#2b2118', cover: '/covers/ch-works-alley.jpg' },
+  { id: 'cw-12', title: '深夜食堂', author: '即梦创作者', duration: '03:19', tone: '#1f2a33', cover: '/covers/ch-works-diner.jpg' },
 ]

@@ -33,13 +33,15 @@ import type { WorkItem } from '../types'
 import { useUiStore } from '../stores/ui'
 const props = defineProps<{ work: WorkItem }>()
 const ui = useUiStore()
-// 封面：有 cover 用 cover，否则按分类取本地通用封面（public/covers）
+// 封面：有 cover 用 cover，否则按分类取本地通用封面（public/covers）。
+// 各分类池按 id 哈希取模分配：池大小经实测哈希校验，首行（前 5 张）无重复，
+// 深处复用时与首次出现至少错开一行、无相邻重复；短剧池 7 张、其余 6 张。
 const COVERS_BY_CATEGORY: Record<string, string[]> = {
-  '短剧漫剧': ['/covers/cover-illustration.jpg', '/covers/cover-portrait-street.jpg'],
-  '短片': ['/covers/cover-seaside.jpg', '/covers/cover-autumn.jpg'],
-  '广告': ['/covers/cover-product-burger.jpg', '/covers/cover-portrait-street.jpg'],
-  '动画': ['/covers/cover-illustration.jpg', '/covers/cover-autumn.jpg'],
-  '音乐 MV': ['/covers/cover-portrait-film.jpg', '/covers/cover-portrait-street.jpg'],
+  '短剧漫剧': ['/covers/cover-portrait-street.jpg', '/covers/cover-street-neon.jpg', '/covers/cover-illustration-city.jpg', '/covers/cover-portrait-golden.jpg', '/covers/cover-street-portrait.jpg', '/covers/cover-landscape-lake.jpg', '/covers/cover-illustration.jpg'],
+  '短片': ['/covers/cover-landscape-lake.jpg', '/covers/cover-portrait-golden.jpg', '/covers/cover-seaside.jpg', '/covers/cover-autumn.jpg', '/covers/cover-landscape-forest.jpg', '/covers/cover-food-noodles.jpg'],
+  '广告': ['/covers/cover-product-burger.jpg', '/covers/cover-product-perfume.jpg', '/covers/cover-portrait-street.jpg', '/covers/cover-street-portrait.jpg', '/covers/cover-food-noodles.jpg', '/covers/cover-portrait-film.jpg'],
+  '动画': ['/covers/cover-illustration.jpg', '/covers/cover-illustration-city.jpg', '/covers/cover-landscape-forest.jpg', '/covers/cover-autumn.jpg', '/covers/cover-street-neon.jpg', '/covers/cover-landscape-lake.jpg'],
+  '音乐 MV': ['/covers/cover-portrait-film.jpg', '/covers/cover-portrait-street.jpg', '/covers/cover-street-neon.jpg', '/covers/cover-portrait-golden.jpg', '/covers/cover-street-portrait.jpg', '/covers/cover-landscape-lake.jpg'],
 }
 const cover = computed(() => {
   if (props.work.cover) return props.work.cover

@@ -54,8 +54,8 @@
         <span class="max-w-[80%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed" :class="msg.role === 'user' ? 'bg-white text-black' : 'bg-white/10 text-zinc-100'">{{ msg.text }}</span>
       </div>
     </div>
-    <div class="flex gap-2 overflow-x-auto px-4 pb-2" style="scrollbar-width: none">
-      <button v-for="chip in CHAT_CHIPS" :key="chip" class="shrink-0 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-zinc-200 hover:bg-white/10" @click="chatInput = chip; chatInputEl?.focus()">{{ chip }}</button>
+    <div class="flex flex-wrap gap-2 px-4 pb-2">
+      <button v-for="chip in CHAT_CHIPS" :key="chip" class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-zinc-200 hover:bg-white/10" @click="chatInput = chip; chatInputEl?.focus()">{{ chip }}</button>
     </div>
     <div class="flex items-center gap-2 border-t border-white/10 p-3">
       <input

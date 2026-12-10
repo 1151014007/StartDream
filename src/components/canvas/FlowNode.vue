@@ -65,7 +65,6 @@
       <component :is="kindIcon" class="w-4 h-4 text-zinc-300" />
       <input v-if="renaming" v-model="labelInput" class="w-24 bg-[#2a2a2a] border border-white/20 rounded px-1 py-0.5 text-xs outline-none" @blur="finishRename" @keydown.enter="finishRename" @click.stop />
       <span v-else class="truncate">{{ data.label }}</span>
-      <span v-if="kind === 'video'" class="text-[11px] text-zinc-500">16:9</span>
       <!-- 标签圆点：Add tags 后标题右侧出现对应色圆点 -->
       <span v-if="data.tag" class="w-2.5 h-2.5 rounded-full shrink-0" :style="{ background: tagColorByKey(String(data.tag)) }" :title="tagNameByKey(String(data.tag))" />
       <span class="flex-1" />
@@ -154,6 +153,10 @@
           <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-medium text-white" :style="{ background: user.user.avatarColor }">{{ user.user.name.slice(0, 1) }}</span>
           <span>{{ user.user.name }}</span>
         </div>
+        <!-- 尺寸标：官方便签右下角“320×320” -->
+        <div class="flex justify-end px-2 pb-1">
+          <span class="text-[11px] text-zinc-500">{{ noteSizePx }}×{{ noteSizePx }}</span>
+        </div>
       </div>
 
       <!-- 时间线 -->
@@ -196,11 +199,12 @@
         <button class="absolute top-1/2 -translate-y-1/2 -right-3.5 z-20 w-7 h-7 rounded-full bg-white text-zinc-800 shadow flex items-center justify-center" title="Switch sticky note size" data-testid="sticky-size-right" @click.stop="toggleNoteSize"><ArrowLeftRight class="h-3.5 w-3.5" /></button>
       </template>
 
-      <!-- 连接点：左右中点各一个 20px 圆形＋，source 在右、target 在左 -->
-      <Handle type="target" :position="Position.Left" class="tl-handle" @click.stop="onTargetHandleClick">
+      <!-- 连接点：官方——便签完全没有＋；导演台/图层编辑/时间线只有左侧＋；其余节点左右各一
+           （2026-12-10 画布普查：便签“全画布唯一没有连接点的节点”；导演台/图层编辑/时间线“只有左侧＋、无右侧＋”） -->
+      <Handle v-if="kind !== 'note'" type="target" :position="Position.Left" class="tl-handle" @click.stop="onTargetHandleClick">
         <Plus class="h-3 w-3 text-zinc-800" :stroke-width="2.5" />
       </Handle>
-      <Handle type="source" :position="Position.Right" class="tl-handle" @click.stop="onSourceHandleClick">
+      <Handle v-if="kind !== 'note' && !['director', 'layer', 'timeline'].includes(kind)" type="source" :position="Position.Right" class="tl-handle" @click.stop="onSourceHandleClick">
         <Plus class="h-3 w-3 text-zinc-800" :stroke-width="2.5" />
       </Handle>
     </div>

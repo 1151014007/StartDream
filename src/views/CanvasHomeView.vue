@@ -13,13 +13,22 @@
         用 <span class="hero-word">画布</span> ，即刻造梦
       </h1>
 
-      <!-- 新建画布大卡片：约 x480–1680、y185–325 -->
+      <!-- 新建画布大卡片：约 x480–1680、y185–325；深色底 + 浅灰白色细小圆点阵（CSS radial-gradient 点阵）
+           + 白色细弧线（同心圆，卡片上下裁切成弧线），中央白色“+”按钮与文案保留在上层。 -->
       <button
-        class="mt-6 flex h-[140px] w-full items-center justify-center gap-4 rounded-2xl border border-white/10 bg-[#1c1c22] hover:bg-[#232329]"
+        class="relative mt-6 flex h-[140px] w-full items-center justify-center gap-4 overflow-hidden rounded-2xl border border-white/10 bg-[#1c1c22] hover:bg-[#232329]"
         @click="createCanvas"
       >
-        <span class="flex h-14 w-14 items-center justify-center rounded-full bg-white text-black"><Plus class="h-8 w-8" :stroke-width="1.5" /></span>
-        <span class="text-lg font-medium text-white">新建画布</span>
+        <!-- 圆点阵：浅灰白色小圆点，20px 间距 -->
+        <span class="pointer-events-none absolute inset-0" style="background-image: radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1.5px); background-size: 20px 20px;" />
+        <!-- 细弧线：三道同心圆，白色细线，上下被卡片裁切成弧线 -->
+        <svg class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" width="560" height="560" viewBox="0 0 560 560" fill="none" aria-hidden="true">
+          <circle cx="280" cy="280" r="70" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+          <circle cx="280" cy="280" r="110" stroke="rgba(255,255,255,0.11)" stroke-width="1" />
+          <circle cx="280" cy="280" r="150" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+        </svg>
+        <span class="relative flex h-14 w-14 items-center justify-center rounded-full bg-white text-black"><Plus class="h-8 w-8" :stroke-width="1.5" /></span>
+        <span class="relative text-lg font-medium text-white">新建画布</span>
       </button>
     </div>
 
@@ -53,6 +62,18 @@
           ><ArrowUp class="h-4 w-4" :stroke-width="2" /></button>
         </div>
       </div>
+      <!-- 快捷技能 pill（第二轮普查实测，提示词框下方）：点后把对应技能指令填入提示词框 -->
+      <div class="mt-3 flex flex-wrap gap-2">
+        <button
+          v-for="s in SKILL_PILLS"
+          :key="s.pill"
+          class="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[13px] text-zinc-200 hover:bg-white/10"
+          @click="applySkill(s)"
+        >
+          <span>{{ s.pill }}</span>
+          <span v-if="s.badge" class="rounded-full px-1.5 py-px text-[10px] leading-4" :class="s.badge === 'New' ? 'bg-blue-500/20 text-blue-300' : 'bg-orange-400/15 text-orange-300'">{{ s.badge }}</span>
+        </button>
+      </div>
     </div>
 
     <div class="mx-auto max-w-[1440px] px-6">
@@ -79,23 +100,19 @@
           </div>
         </div>
         <div class="grid grid-cols-5 gap-4">
+          <!-- 亮点功能卡：左图右文；左侧横向缩略图，右侧只放功能名 +“立即体验”按钮（无描述行） -->
           <article
             v-for="h in visibleHighlights"
             :key="h.name"
-            class="cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-[#16161b] hover:border-white/25"
+            class="flex cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-[#16161b] hover:border-white/25"
             @click="openHighlight(h.name)"
           >
-            <!-- 图感区：深色纯色底，不用彩色渐变块冒充照片 -->
-            <div class="relative flex h-[120px] items-center justify-center overflow-hidden bg-[#1a1a1e]">
-              <span class="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.05),transparent_55%)]" />
-              <component :is="HIGHLIGHT_ICONS[h.idx]" class="relative h-6 w-6 text-white/25" :stroke-width="1.5" />
+            <div class="relative h-[112px] w-[128px] shrink-0 overflow-hidden" :style="{ background: h.tone }">
+              <img :src="h.cover" :alt="h.name" class="h-full w-full object-cover" />
             </div>
-            <div class="flex items-center justify-between px-4 py-3">
-              <span>
-                <span class="block text-[15px] font-medium text-white">{{ h.name }}</span>
-                <span class="mt-0.5 block text-xs text-zinc-400">{{ h.desc }}</span>
-              </span>
-              <span class="shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-black">立即体验</span>
+            <div class="flex min-w-0 flex-1 flex-col justify-between px-4 py-3">
+              <span class="truncate text-[15px] font-medium text-white">{{ h.name }}</span>
+              <span class="self-start rounded-full bg-white px-3 py-1.5 text-xs font-medium text-black">立即体验</span>
             </div>
           </article>
         </div>
@@ -146,7 +163,8 @@
       </section>
 
       <!-- 画布作品：4 列视频封面网格，下拉加载更多；
-           “更多”菜单 5 项：重命名 / 收藏 / 复制项目 / 复制到团队空间 / 删除 -->
+           普查记录：作品卡只含封面、时长、标题、作者，悬停出现“查看创作过程”，
+           没有右上角“···”菜单（“更多”菜单只属于“最近画布”卡与资产网格卡），故本区不放菜单。 -->
       <section class="mt-12 pb-16">
         <h2 class="mb-4 text-[20px] font-semibold text-white">画布作品</h2>
         <div class="grid grid-cols-4 gap-4">
@@ -156,43 +174,17 @@
             class="group relative cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-[#16161b] hover:border-white/25"
             @click="openPreview(w)"
           >
-            <div class="relative aspect-video overflow-hidden bg-[#1a1a1e]">
-              <span class="absolute inset-x-0 top-0 h-px bg-white/10" />
-              <span class="absolute inset-0 flex items-center justify-center"><Play class="h-7 w-7 text-white/30" fill="currentColor" :stroke-width="1.5" /></span>
+            <div class="relative aspect-video overflow-hidden" :style="{ background: w.tone }">
+              <img :src="w.cover" :alt="w.title" class="h-full w-full object-cover" />
               <span class="absolute bottom-2 right-2 rounded bg-black/70 px-1.5 py-0.5 text-xs text-white">{{ w.duration }}</span>
-              <span v-if="favoriteWorks.has(w.id)" class="absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/50"><Star class="h-3.5 w-3.5 text-yellow-400" fill="currentColor" /></span>
               <!-- 悬停出现“查看创作过程” -->
               <span class="absolute inset-0 hidden items-center justify-center bg-black/60 group-hover:flex">
                 <button class="rounded-full bg-white px-4 py-2 text-[13px] font-medium text-black" @click.stop="openPreview(w)">查看创作过程</button>
               </span>
             </div>
             <div class="px-3 py-3">
-              <span v-if="workRenamingId === w.id" class="block" @click.stop>
-                <input
-                  v-model="workRenameText"
-                  autofocus
-                  class="w-full rounded-lg border border-white/20 bg-black/40 px-2 py-1 text-sm text-white outline-none"
-                  @keydown.enter="confirmWorkRename(w)"
-                  @keydown.esc="workRenamingId = ''"
-                  @blur="confirmWorkRename(w)"
-                />
-              </span>
-              <p v-else class="truncate text-sm font-medium text-white" :title="w.title">{{ w.title }}</p>
+              <p class="truncate text-sm font-medium text-white" :title="w.title">{{ w.title }}</p>
               <p class="mt-1 text-xs text-zinc-400">{{ w.author }}</p>
-            </div>
-            <button
-              :data-testid="`work-more-${w.id}`"
-              class="absolute right-2 top-2 z-20 flex h-6 w-6 items-center justify-center rounded-full bg-black/50 text-zinc-200 hover:bg-black/70"
-              title="更多"
-              @click.stop="toggleWorkMenu(w.id)"
-            ><MoreHorizontal class="h-4 w-4" /></button>
-            <!-- 更多菜单：重命名 / 收藏 / 复制项目 / 复制到团队空间 / 删除 -->
-            <div v-if="openWorkMenuId === w.id" class="absolute right-2 top-9 z-30 w-44 overflow-hidden rounded-xl border border-white/10 bg-[#232329] py-1 shadow-lg" @click.stop>
-              <button class="block w-full px-3 py-2 text-left text-[13px] text-zinc-200 hover:bg-white/5" @click="startWorkRename(w)">重命名</button>
-              <button class="block w-full px-3 py-2 text-left text-[13px] text-zinc-200 hover:bg-white/5" @click="toggleWorkFavorite(w)">{{ favoriteWorks.has(w.id) ? '取消收藏' : '收藏' }}</button>
-              <button class="block w-full px-3 py-2 text-left text-[13px] text-zinc-200 hover:bg-white/5" @click="duplicateWork(w)">复制项目</button>
-              <button class="flex w-full items-center justify-between px-3 py-2 text-left text-[13px] text-zinc-200 hover:bg-white/5" @click="copyWorkToTeam(w)">复制到团队空间 <ChevronRight class="h-4 w-4 text-zinc-500" /></button>
-              <button class="block w-full px-3 py-2 text-left text-[13px] text-red-400 hover:bg-white/5" @click="deleteWork(w)">删除</button>
             </div>
           </article>
         </div>
@@ -202,14 +194,15 @@
       </section>
     </div>
 
-    <!-- 回到顶部浮钮：置于全局客服中心浮钮上方，避免重叠。
-         客服中心浮钮由 App.vue 全局提供（本页不再重复放一个）。 -->
+    <!-- 回到顶部浮钮：只在向下滚动后出现，回到顶部后消失（第二轮普查）；
+         置于全局客服中心浮钮上方，避免重叠。客服中心浮钮由 App.vue 全局提供（本页不再重复放一个）。 -->
     <button
+      v-if="showBackTop"
       class="fixed bottom-20 right-4 z-40 rounded-full border border-white/15 bg-[#232329] px-4 py-2 text-[13px] text-zinc-200 hover:bg-[#2e2e35]"
       @click="backToTop"
     >回到顶部</button>
     <!-- 菜单打开时用于点空白处关闭的透明遮罩 -->
-    <div v-if="openMenuId || openWorkMenuId" class="fixed inset-0 z-[5]" @click="closeAllMenus" />
+    <div v-if="openMenuId" class="fixed inset-0 z-[5]" @click="closeAllMenus" />
 
     <!-- 只读画布预览全屏层 -->
     <ReadonlyCanvasPreview v-if="previewWork" @close="previewWork = null" @copy-project="copyPreviewProject" />
@@ -487,9 +480,9 @@
   </div>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { ArrowUp, ChevronLeft, ChevronRight, Clapperboard, Eraser, FileSearch, Globe, Images, Lightbulb, MoreHorizontal, PersonStanding, Play, Plus, Star, X } from 'lucide-vue-next'
+import { ArrowUp, ChevronLeft, ChevronRight, MoreHorizontal, Plus, X } from 'lucide-vue-next'
 import { mockSaveCanvas } from '../api/mock'
 import { CANVAS_HIGHLIGHTS, CANVAS_WORKS, OFFICIAL_MESSAGES, type CanvasWork } from '../mock/data'
 import ReadonlyCanvasPreview from '../components/canvas/ReadonlyCanvasPreview.vue'
@@ -507,16 +500,13 @@ const promptInput = ref<HTMLTextAreaElement | null>(null)
 const fileInput = ref<HTMLInputElement | null>(null)
 const worksSentinel = ref<HTMLElement | null>(null)
 
-// 亮点功能卡图标：统一细线单色图标（stroke 1.5），不用文字字形冒充图标
-const HIGHLIGHT_ICONS = [FileSearch, Clapperboard, Images, PersonStanding, Lightbulb, Globe, Eraser] as const
-
 /* 亮点功能轮播：一次显示 5 张，“下一个”向后移 2 张、“上一个”回移 1 张，
    两箭头可同时出现；直接替换，无滑动过渡。 */
 const HL_VISIBLE = 5
 const hlStart = ref(0)
 const hlMaxStart = CANVAS_HIGHLIGHTS.length - HL_VISIBLE
 const visibleHighlights = computed(() =>
-  CANVAS_HIGHLIGHTS.map((h, idx) => ({ ...h, idx })).slice(hlStart.value, hlStart.value + HL_VISIBLE),
+  CANVAS_HIGHLIGHTS.slice(hlStart.value, hlStart.value + HL_VISIBLE),
 )
 function nextHighlights() { hlStart.value = Math.min(hlStart.value + 2, hlMaxStart) }
 function prevHighlights() { hlStart.value = Math.max(hlStart.value - 1, 0) }
@@ -534,23 +524,11 @@ const openMenuId = ref('')
 const renamingId = ref('')
 const renameText = ref('')
 
-// 画布作品“更多”菜单状态
-const openWorkMenuId = ref('')
-const workRenamingId = ref('')
-const workRenameText = ref('')
-const favoriteWorks = reactive(new Set<string>())
-
 function toggleMenu(id: string) {
   openMenuId.value = openMenuId.value === id ? '' : id
-  openWorkMenuId.value = ''
-}
-function toggleWorkMenu(id: string) {
-  openWorkMenuId.value = openWorkMenuId.value === id ? '' : id
-  openMenuId.value = ''
 }
 function closeAllMenus() {
   openMenuId.value = ''
-  openWorkMenuId.value = ''
 }
 
 async function createCanvas() {
@@ -591,6 +569,24 @@ async function sendPrompt() {
 function insertSkill() {
   promptInput.value?.focus()
   prompt.value = prompt.value ? `${prompt.value} /` : '/'
+  promptInput.value?.focus()
+}
+
+/* 快捷技能 pill（画布首页提示词框下方，第二轮普查实测）：
+   pill 文案与点后填入的技能芯片名不同（/ 剧本资产一站成片→剧本资产视频一条龙创作，
+   / 电影广告全能导演→一图成片-电影广告全能导演，/ 角色四视图→人物四视图，
+   / 微表情导演→AI演员微表情导演）；点后框内出现技能芯片名 + 示例句
+   “解释一下这个技能的使用方法”，发送箭头随之变为可用。 */
+const SKILL_PILLS = [
+  { pill: '/视频反解', chip: '视频反解', badge: 'New' },
+  { pill: '/剧本资产一站成片', chip: '剧本资产视频一条龙创作', badge: 'Hot' },
+  { pill: '/电影广告全能导演', chip: '一图成片-电影广告全能导演', badge: 'Hot' },
+  { pill: '/角色四视图', chip: '人物四视图', badge: '' },
+  { pill: '/微表情导演', chip: 'AI演员微表情导演', badge: '' },
+] as const
+function applySkill(s: (typeof SKILL_PILLS)[number]) {
+  const text = `${s.chip} 解释一下这个技能的使用方法`
+  prompt.value = prompt.value.trim() ? `${prompt.value.trim()} ${text}` : text
   promptInput.value?.focus()
 }
 
@@ -649,7 +645,7 @@ async function duplicateCanvas(c: CanvasProject) {
 /* 删除与撤销：删除立即生效；撤销条 5 秒内可恢复。
    删除走 mock 层新增的 mockDeleteCanvas（经 canvasStore.deleteCanvas），落盘后
    刷新不再出现；撤销时经 mockSaveCanvas 把原项插回原位并落盘。 */
-interface UndoEntry { kind: 'canvas' | 'work'; item: CanvasProject | CanvasWork; index: number }
+interface UndoEntry { kind: 'canvas'; item: CanvasProject; index: number }
 const undoState = ref<UndoEntry | null>(null)
 let undoTimer: ReturnType<typeof setTimeout> | null = null
 function armUndo(entry: UndoEntry) {
@@ -669,50 +665,9 @@ async function undoDelete() {
   if (!entry) return
   undoState.value = null
   if (undoTimer) { clearTimeout(undoTimer); undoTimer = null }
-  if (entry.kind === 'canvas') {
-    const item = entry.item as CanvasProject
-    canvasStore.canvases.splice(Math.min(entry.index, canvasStore.canvases.length), 0, item)
-    await mockSaveCanvas(item)
-  } else {
-    const item = entry.item as CanvasWork
-    works.value.splice(Math.min(entry.index, works.value.length), 0, item)
-  }
-}
-
-// 画布作品“更多”菜单：重命名 / 收藏 / 复制项目 / 复制到团队空间 / 删除
-function startWorkRename(w: CanvasWork) {
-  workRenamingId.value = w.id
-  workRenameText.value = w.title
-  openWorkMenuId.value = ''
-}
-function confirmWorkRename(w: CanvasWork) {
-  if (workRenamingId.value !== w.id) return
-  workRenamingId.value = ''
-  const title = workRenameText.value.trim()
-  if (title) w.title = title
-}
-function toggleWorkFavorite(w: CanvasWork) {
-  openWorkMenuId.value = ''
-  if (favoriteWorks.has(w.id)) favoriteWorks.delete(w.id)
-  else favoriteWorks.add(w.id)
-}
-function duplicateWork(w: CanvasWork) {
-  openWorkMenuId.value = ''
-  const i = works.value.findIndex((x) => x.id === w.id)
-  const copy: CanvasWork = { ...w, id: `cw-${Date.now().toString(36)}`, title: `${w.title} 副本` }
-  works.value.splice(i < 0 ? works.value.length : i + 1, 0, copy)
-  ui.showToast(`已复制为“${copy.title}”`)
-}
-function copyWorkToTeam(w: CanvasWork) {
-  openWorkMenuId.value = ''
-  ui.showToast(`“${w.title}”已复制到团队空间`)
-}
-function deleteWork(w: CanvasWork) {
-  const i = works.value.findIndex((x) => x.id === w.id)
-  if (i < 0) return
-  works.value.splice(i, 1)
-  openWorkMenuId.value = ''
-  armUndo({ kind: 'work', item: w, index: i })
+  const item = entry.item as CanvasProject
+  canvasStore.canvases.splice(Math.min(entry.index, canvasStore.canvases.length), 0, item)
+  await mockSaveCanvas(item)
 }
 
 /* 画布作品“查看创作过程”：打开只读画布预览全屏层（见 components/canvas/ReadonlyCanvasPreview.vue），
@@ -729,7 +684,13 @@ async function copyPreviewProject() {
   router.push(`/canvas/${item.id}`)
 }
 
-// 回到顶部：页面滚动容器是 App.vue 的 <main>（overflow-y-auto），不是 window
+// 回到顶部：只在向下滚动后出现，回到顶部后消失（第二轮普查）。
+// 页面滚动容器是 App.vue 的 <main>（overflow-y-auto），不是 window。
+const showBackTop = ref(false)
+let scrollMain: HTMLElement | null = null
+function onMainScroll() {
+  showBackTop.value = (scrollMain?.scrollTop ?? 0) > 0
+}
 function backToTop() {
   document.querySelector('main')?.scrollTo({ top: 0 })
 }
@@ -900,6 +861,9 @@ onMounted(() => {
     }
   })
   if (worksSentinel.value) worksObserver.observe(worksSentinel.value)
+  scrollMain = document.querySelector('main')
+  scrollMain?.addEventListener('scroll', onMainScroll)
+  onMainScroll()
   countdownTimer = setInterval(() => {
     memberCountdown.value = secondsToNextMondayMidnight()
     pointsCountdown.value = secondsToNextMondayMidnight()
@@ -908,6 +872,7 @@ onMounted(() => {
 })
 onUnmounted(() => {
   worksObserver?.disconnect()
+  scrollMain?.removeEventListener('scroll', onMainScroll)
   if (countdownTimer) clearInterval(countdownTimer)
   if (undoTimer) clearTimeout(undoTimer)
   window.removeEventListener('keydown', onKeydown)

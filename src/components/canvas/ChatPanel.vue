@@ -47,10 +47,11 @@
 
     <!-- ============ 中间：探索更多专业创作模式 / 消息 ============ -->
     <div class="flex-1 overflow-y-auto p-4 min-h-0">
-      <div v-if="messages.length === 0" class="pt-10 text-center">
+      <div v-if="messages.length === 0" class="pt-2 text-center">
         <p class="text-base text-zinc-200">探索更多专业创作模式</p>
         <div v-if="pillsLoading" class="mt-4 text-[13px] text-zinc-500">加载中</div>
-        <div v-else class="flex flex-wrap justify-center gap-2 mt-4" data-testid="chat-skill-pills">
+        <!-- 技能 pill：换行重排；浮窗默认 640×400 时中间区很矮，收紧上下间距保证 5 个 pill 两行全部在首屏可见、不被底部输入框裁切 -->
+        <div v-else class="flex flex-wrap justify-center gap-2 mt-2" data-testid="chat-skill-pills">
           <button
             v-for="p in PILLS"
             :key="p.label"
@@ -65,7 +66,7 @@
             <span v-if="p.badge && addingSkill === null" class="text-[10px] px-1 rounded" :class="p.badge === 'Hot' ? 'bg-orange-500/20 text-orange-400' : 'bg-blue-500/20 text-blue-400'">{{ p.badge }}</span>
           </button>
         </div>
-        <div class="flex gap-2 mt-8 text-xs">
+        <div class="flex gap-2 mt-4 text-xs">
           <button class="flex-1 py-2 rounded-lg bg-white/5 text-zinc-500" disabled title="仅支持新建一个空会话">会话列表</button>
           <button class="flex-1 py-2 rounded-lg bg-white/5 text-zinc-500" disabled title="仅支持新建一个空会话">新建会话</button>
         </div>

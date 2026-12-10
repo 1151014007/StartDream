@@ -154,7 +154,7 @@
     <!-- ============ 画布区 ============ -->
     <div ref="canvasWrapRef" class="flex-1 relative min-h-0" @dblclick="onCanvasDblClick" @click="onWrapClick" @contextmenu.prevent="onNodeContextMenu">
       <VueFlow v-model:nodes="nodes" :edges="styledEdges" :node-types="nodeTypes" :edge-types="edgeTypes"
-        :min-zoom="0.1" :max-zoom="2.5" :default-zoom="1" :fit-view-on-init="false"
+        :min-zoom="0.1" :max-zoom="2.5" :default-zoom="1" :fit-view-on-init="false" :zoom-on-double-click="false"
         :delete-key-code="null" :nodes-draggable="!panMode" class="absolute inset-0 bg-[#0a0a0a]" :class="panMode ? 'cursor-grab active:cursor-grabbing' : ''"
         :connection-line-type="ConnectionLineType.Straight" :connection-line-style="{ stroke: '#3b82f6', strokeWidth: 1.5 }"
         @node-click="onNodeClick" @pane-click="onPaneClick" @connect="onConnect" @connect-start="onConnectStart" @connect-end="onConnectEnd" @update:edges="onEdgesUpdate"
@@ -182,10 +182,12 @@
       <!-- 左侧竖工具条：收起 48px，悬停展开 145px（直接出现，无过渡） -->
       <div class="absolute left-3 top-3 z-30 rounded-xl bg-[#1e1e1e] border border-white/10 py-1.5"
         :class="toolbarHover ? 'w-[145px]' : 'w-12'" @mouseenter="toolbarHover = true" @mouseleave="toolbarHover = false; toolboxOpen = false">
-        <button v-for="t in toolList" :key="t.key" class="w-full h-[42px] flex items-center gap-2.5 px-3 text-zinc-200 hover:bg-white/5" @click="onToolClick(t)">
+        <button v-for="t in toolList" :key="t.key" class="relative w-full h-[42px] flex items-center gap-2.5 px-3 text-zinc-200 hover:bg-white/5" @click="onToolClick(t)">
           <component :is="t.icon" class="w-5 h-5 shrink-0" />
           <span v-if="toolbarHover" class="text-[13px] whitespace-nowrap flex-1 text-left">{{ t.label }}</span>
           <span v-if="t.beta && toolbarHover" class="text-[11px] text-zinc-500">Beta</span>
+          <!-- 收起态：官方导演台图标左上角贴小字 Beta（展开态见上，Beta 跟在标签后） -->
+          <span v-if="t.beta && !toolbarHover" class="absolute left-[5px] top-[2px] text-[9px] leading-none text-zinc-500 pointer-events-none">Beta</span>
         </button>
       </div>
       <!-- 导演工具箱飞出菜单 约 225×200 -->
@@ -347,13 +349,13 @@
           <!-- 百分比本身是可编辑输入框：输入数字 + 回车即设置缩放，非法值忽略；点开菜单后小地图面板自动关闭 -->
           <input ref="zoomInputRef" v-model="zoomInputText" class="h-9 w-[64px] rounded-lg bg-[#1e1e1e] border border-white/10 text-xs text-zinc-200 text-center outline-none hover:bg-white/10 focus:border-white/30" title="Set zoom percentage" aria-label="Set zoom percentage" @click.stop="toggleZoomMenu" @keydown.enter="commitZoomInput" @blur="syncZoomInput" />
           <!-- 缩放菜单 7 项：点开后保持打开可连续点，每点一项立即生效（无缩放过渡动画） -->
-          <div v-if="zoomMenuOpen" class="absolute left-0 bottom-[44px] w-[215px] rounded-xl border border-white/10 bg-[#1e1e1e] shadow-lg py-1.5 text-[13px]">
+          <div v-if="zoomMenuOpen" class="absolute left-0 bottom-[44px] w-[290px] rounded-xl border border-white/10 bg-[#1e1e1e] shadow-lg py-1.5 text-[13px]">
             <button class="w-full flex justify-between px-3 py-2.5 hover:bg-white/5" @click="doZoom('in')"><span>放大视图</span><span class="text-zinc-500 text-xs">Ctrl++</span></button>
             <button class="w-full flex justify-between px-3 py-2.5 hover:bg-white/5" @click="doZoom('out')"><span>缩小视图</span><span class="text-zinc-500 text-xs">Ctrl+-</span></button>
             <button class="w-full flex justify-between px-3 py-2.5 hover:bg-white/5" @click="doZoom('fit')"><span>适配画布</span><span class="text-zinc-500 text-xs">Shift+1</span></button>
             <button class="w-full flex items-center justify-between gap-2 px-3 py-2.5 hover:bg-white/5 disabled:opacity-45" :disabled="selectedCount === 0" @click="doZoom('fitSelected')">
-              <span>缩放至选中项</span>
-              <span v-if="selectedCount === 0" class="text-zinc-500 text-[11px] text-right">请先选择至少一个画布元素</span>
+              <span class="whitespace-nowrap shrink-0">缩放至选中项</span>
+              <span v-if="selectedCount === 0" class="text-zinc-500 text-[11px] whitespace-nowrap shrink-0">请先选择至少一个画布元素</span>
               <span v-else class="text-zinc-500 text-xs">Shift+2</span>
             </button>
             <button class="w-full flex justify-between px-3 py-2.5 hover:bg-white/5" @click="doZoom('50')"><span>缩放至50%</span><span class="text-zinc-500 text-xs" /></button>
@@ -595,14 +597,7 @@
           </div>
         </template>
 
-        <!-- 导演台 / 图层编辑 / 便签：简化 Agent 输入框 -->
-        <template v-else-if="bottomPanelKind === 'simple'">
-          <div class="p-3 flex items-center gap-2">
-            <button class="shrink-0 w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 text-lg text-zinc-300" title="添加" @click="pickFile"><Plus class="h-4 w-4" :stroke-width="2" /></button>
-            <input v-model="simplePrompt" class="flex-1 bg-transparent outline-none text-[14px] placeholder:text-zinc-500" placeholder="描述你想创作的内容…" @keydown.enter="sendSimpleNode" />
-            <button class="w-9 h-9 rounded-full text-base leading-none" :class="simplePrompt.trim() ? 'bg-white text-black' : 'bg-[#262626] text-white/70'" :disabled="!simplePrompt.trim()" title="发送" @click="sendSimpleNode"><ArrowUp class="h-4 w-4" :stroke-width="2" /></button>
-          </div>
-        </template>
+        <!-- 导演台 / 图层编辑 / 便签：官方无底部参数面板（2026-12-10 第二轮普查原样），不渲染输入栏 -->
       </div>
 
       <!-- ============ 右侧“与 AI 对话”面板（见 components/canvas/ChatPanel.vue） ============ -->
@@ -1142,18 +1137,25 @@ function centerFlowPos(kind: CanvasNodeKind) {
   const p = rect ? project({ x: rect.width / 2, y: rect.height / 2 }) : { x: 400, y: 300 }
   return { x: p.x - w / 2, y: p.y - h / 2 }
 }
+// 新节点标题：官方连点新建时导演台/图层编辑/便签不编号，标题固定就是本名
+// （2026-12-10 第二轮普查：文本/图片/视频/音频/时间线/主体/3D模型带编号；导演台/图层编辑/便签连点新建同名节点不编号）
+const NO_NUMBER_KINDS = ['director', 'layer', 'note']
+function nextNodeLabel(kind: CanvasNodeKind) {
+  if (NO_NUMBER_KINDS.includes(kind)) return kindLabel(kind)
+  const n = (kindCounters.value[kind] ?? 0) + 1
+  kindCounters.value[kind] = n
+  return `${kindLabel(kind)} ${n}`
+}
 function addNode(kind: CanvasNodeKind, pos?: { x: number; y: number }, label?: string) {
   pushHistory()
   const p = pos ?? centerFlowPos(kind)
-  const n = (kindCounters.value[kind] ?? 0) + 1
-  kindCounters.value[kind] = n
   // 选中态同步：只设应用层 selectedNode 不会让 Vue Flow 选中节点，
   // 卡片白边/8 手柄/上方 pill 都依赖 Vue Flow 的 selected，必须同时置 true；
   // 先取消其它节点的 Vue Flow 选中态，保证单选，三者同显同隐
   for (const e of nodes.value) e.selected = false
   const node: any = {
     id: uid(), type: kind, position: p, selected: true,
-    data: { label: label ?? `${kindLabel(kind)} ${n}`, type: kind, prompt: '', model: defaultModel(kind), status: 'idle' },
+    data: { label: label ?? nextNodeLabel(kind), type: kind, prompt: '', model: defaultModel(kind), status: 'idle' },
   }
   addNodes([node])
   selectedNode.value = node
@@ -1444,12 +1446,10 @@ function toggleAssetTag(name: string) {
 }
 function duplicateAssetNode(n: any) {
   const kind = String(n.data.type) as CanvasNodeKind
-  const c = (kindCounters.value[kind] ?? 0) + 1
-  kindCounters.value[kind] = c
   const copy: any = {
     id: uid(), type: kind,
     position: { x: n.position.x + 40, y: n.position.y + 40 },
-    data: { ...(n.data as Record<string, unknown>), label: `${kindLabel(kind)} ${c}` },
+    data: { ...(n.data as Record<string, unknown>), label: nextNodeLabel(kind) },
   }
   addNodes([copy])
   scheduleSave()
@@ -1530,8 +1530,7 @@ const bottomPanelKind = computed((): string | null => {
   if (!selectedNode.value) return null
   const k = String(selectedNode.value.data.type)
   if (['text', 'image', 'video', 'audio', 'model3d'].includes(k)) return k
-  if (['director', 'layer', 'note'].includes(k)) return 'simple'
-  return null // 主体 / 时间线无底部参数面板
+  return null // 主体 / 时间线 / 导演台 / 图层编辑 / 便签无底部参数面板
 })
 // 图片节点连线后：文本→图片的参考资料行
 const imageRefSource = computed(() => {
@@ -1589,7 +1588,6 @@ const videoRefMode = ref('全能参考')
 const audioPrompt = ref('')
 const audioVoice = ref('云龙哥')
 const model3dViews = ref<string[]>([])
-const simplePrompt = ref('')
 const pickedColor = ref('')
 const pickedMove = ref('')
 const styleIdx = ref(0)
@@ -1601,14 +1599,13 @@ const filteredImageModels = computed(() => {
 })
 watch(selectedNode, (n) => {
   const p = String(n?.data?.prompt ?? '')
-  textPrompt.value = p; imagePrompt.value = p; videoPrompt.value = p; audioPrompt.value = p; simplePrompt.value = p
+  textPrompt.value = p; imagePrompt.value = p; videoPrompt.value = p; audioPrompt.value = p
   textPanelExpanded.value = false; textRefOpen.value = false
 })
 watch(textPrompt, (v) => { if (selectedNode.value && String(selectedNode.value.data.type) === 'text') { selectedNode.value.data.prompt = v; scheduleSave() } })
 watch(imagePrompt, (v) => { if (selectedNode.value && String(selectedNode.value.data.type) === 'image') { selectedNode.value.data.prompt = v; scheduleSave() } })
 watch(videoPrompt, (v) => { if (selectedNode.value && String(selectedNode.value.data.type) === 'video') { selectedNode.value.data.prompt = v; scheduleSave() } })
 watch(audioPrompt, (v) => { if (selectedNode.value && String(selectedNode.value.data.type) === 'audio') { selectedNode.value.data.prompt = v; scheduleSave() } })
-watch(simplePrompt, (v) => { if (selectedNode.value && ['director', 'layer', 'note'].includes(String(selectedNode.value.data.type))) { selectedNode.value.data.prompt = v; scheduleSave() } })
 
 function openImgTab(t: string) {
   imgTab.value = t
@@ -1664,7 +1661,6 @@ function sendTextNode() { if (textPrompt.value.trim()) toast('已保存文本') 
 function sendImageNode() { if (imagePrompt.value.trim()) runMockGenerate('image', imagePrompt.value, imageModel.value, 3) }
 function sendVideoNode() { if (videoPrompt.value.trim()) runMockGenerate('video', videoPrompt.value, videoModel.value, 24) }
 function sendAudioNode() { if (audioPrompt.value.trim()) runMockGenerate('audio', audioPrompt.value, 'Seed TTS', 1) }
-function sendSimpleNode() { if (simplePrompt.value.trim()) toast('已发送') }
 
 // ---------- 对话面板（mock 回复；Esc 不能关闭） ----------
 // ---------- 顶栏操作 ----------
@@ -1789,12 +1785,10 @@ function duplicateSelected() {
   if (!n) return
   pushHistory()
   const kind = String(n.data.type) as CanvasNodeKind
-  const c = (kindCounters.value[kind] ?? 0) + 1
-  kindCounters.value[kind] = c
   const copy: any = {
     id: uid(), type: kind,
     position: { x: n.position.x + 40, y: n.position.y + 40 },
-    data: { ...(n.data as Record<string, unknown>), label: `${kindLabel(kind)} ${c}` },
+    data: { ...(n.data as Record<string, unknown>), label: nextNodeLabel(kind) },
   }
   addNodes([copy])
   scheduleSave()
@@ -1856,14 +1850,12 @@ async function pasteNode() {
   if (!clipboardNode.value) { toast('没有可粘贴的内容'); return }
   pushHistory()
   const kind = clipboardNode.value.type as CanvasNodeKind
-  const c = (kindCounters.value[kind] ?? 0) + 1
-  kindCounters.value[kind] = c
   const base = selectedNode.value
   for (const e of nodes.value) e.selected = false
   const copy: any = {
     id: uid(), type: kind, selected: true,
     position: { x: (base?.position.x ?? 200) + 40, y: (base?.position.y ?? 120) + 40 },
-    data: { ...(clipboardNode.value.data as Record<string, unknown>), label: `${kindLabel(kind)} ${c}` },
+    data: { ...(clipboardNode.value.data as Record<string, unknown>), label: nextNodeLabel(kind) },
   }
   addNodes([copy])
   selectedNode.value = copy

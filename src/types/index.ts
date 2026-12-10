@@ -25,6 +25,10 @@ export interface WorkItem {
   category: string
   gradient: string
   badge?: string
+  /** 调研·普查第 7/9 节：无画布的作品（双向单恋 01、我不是丧尸）没有“查看创作过程”按钮 */
+  hasCanvas?: boolean
+  /** 调研·普查第 9 节：详情播放器默认清晰度，1080P 或 720P */
+  quality?: string
 }
 
 export interface CanvasProject {

@@ -16,6 +16,9 @@ const routes = [
   { path: '/tools', name: 'tools', component: () => import('../views/ToolsView.vue'), meta: { layout: 'main' } },
   { path: '/install', name: 'install', component: () => import('../views/InstallView.vue'), meta: { layout: 'main' } },
   { path: '/desktop', name: 'desktop', component: () => import('../views/DesktopView.vue'), meta: { layout: 'main' } },
+  // 首页 v2 新增的 mock 占位页：即梦课堂（推荐卡试一试去向）、搜索结果页（首页搜索回车去向）
+  { path: '/academy/courses', name: 'academy', component: () => import('../views/AcademyView.vue'), meta: { layout: 'main' } },
+  { path: '/search-result', name: 'search-result', component: () => import('../views/SearchResultView.vue'), meta: { layout: 'main' } },
   { path: '/:pathMatch(.*)*', redirect: '/home' },
 ]
 

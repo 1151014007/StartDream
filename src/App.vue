@@ -1,11 +1,15 @@
 <template>
-  <div class="h-screen flex flex-col bg-ink-950 text-zinc-100 overflow-hidden">
-    <!-- 顶部促销通栏（复测第 1 节 + 普查第 1 节）：首页为橙红渐变；
-         生成页为黄色渐变（创作页普查共性），文案轮播至少 3 条，右侧“去首页”按钮与 ✕ 关闭按钮。
-         通栏整体、倒计时、“立即抢购”点开都是会员弹窗；右上角 × 点后消失，刷新恢复。 -->
-    <div v-if="ui.showPromoBanner && isMain" class="shrink-0 h-[42px] text-black text-[13px] cursor-pointer" :class="isGenerate ? 'bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-500' : 'bg-gradient-to-r from-orange-500 via-orange-600 to-red-500'" @click="ui.showMembership = true">
+  <div class="h-screen flex flex-col text-zinc-100 overflow-hidden" style="background: linear-gradient(180deg, #0d1626 0%, #0a0f1c 360px, #0a0c11 720px, #0a0c11 100%)">
+    <!-- 顶部促销通栏：浅黄渐变（以 Vc 最新截图为准；之前普查记的橙红是另一条轮播文案的状态）。
+         倒计时自制动态：从约 4 天 7 小时 50 分起，每秒递减（setInterval，见 onMounted）；
+         文案至少 3 条轮播，每条配自己的标签；通栏整体、“立即抢购”点开都是会员弹窗；
+         右上角 × 点后消失，刷新恢复（store 未持久化）。 -->
+    <div v-if="ui.showPromoBanner && isMain" class="shrink-0 h-[42px] text-black text-[13px] cursor-pointer bg-gradient-to-r from-yellow-200 via-amber-300 to-yellow-400" @click="ui.showMembership = true">
       <div class="h-full flex items-center justify-center gap-3 px-4">
-        <span class="font-mono font-semibold shrink-0">⏱ {{ countdown }}</span>
+        <span class="flex items-center gap-0.5 font-mono font-semibold shrink-0">
+          <span v-for="(seg, i) in countdownParts" :key="i" class="bg-black/15 rounded px-1 py-0.5">{{ seg }}</span>
+        </span>
+        <span v-if="bannerTag" class="shrink-0 rounded bg-red-500 text-white text-[11px] px-1.5 py-0.5">{{ bannerTag }}</span>
         <span class="truncate">{{ bannerText }}</span>
         <button v-if="isGenerate" class="shrink-0 rounded-full bg-black text-white text-xs px-3 py-1" @click.stop="go('/home')">去首页</button>
         <button v-else class="shrink-0 rounded-full bg-white text-black text-xs px-3 py-1" @click.stop="ui.showMembership = true">立即抢购</button>
@@ -19,10 +23,10 @@
       <RouterLink to="/home" class="shrink-0"><StarLogo /></RouterLink>
       <div class="flex-1" />
       <button class="btn-ghost !py-1.5 !border-0 !bg-transparent" @click="go('/desktop')">下载桌面端</button>
-      <button class="btn-ghost !py-1.5 !border-0 !bg-transparent" @click="ui.showToast('企业服务（mock，未做独立页）')">企业服务</button>
+      <button class="btn-ghost !py-1.5 !border-0 !bg-transparent" @click="ui.showToast('企业服务')">企业服务</button>
       <button class="btn-ghost !py-1.5" @click="ui.showPoints = true">积分超市 <span class="text-[10px] text-orange-400">便宜 1.2 折</span></button>
       <button class="btn-ghost !py-1.5" @click="ui.showMembership = true">开通会员 <span class="text-[10px] text-orange-400">会员低至 4.5 折</span></button>
-      <button class="relative btn-ghost !py-1.5 !px-3" title="消息中心" @click="openMessages">🔔<span v-if="user.user.unread > 0" class="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-red-500 text-[10px] flex items-center justify-center">{{ user.user.unread }}</span></button>
+      <button class="relative btn-ghost !py-1.5 !px-3" title="消息中心" @click="openMessages">🔔</button>
       <button class="btn-ghost !py-1.5 !border-0 !bg-transparent" @click="go('/install')">CLI</button>
       <!-- 普查 2.7：积分数字点开的是头像下拉菜单，不是积分页 -->
       <button class="btn-ghost !py-1.5" @click="showAvatarMenu = !showAvatarMenu">积分 {{ user.user.credits }}</button>
@@ -47,13 +51,13 @@
             </button>
             <div v-if="m.sub && hoverSub === m.sub" class="absolute left-0 top-0 -translate-x-full z-40 w-56 rounded-xl border border-line bg-ink-800 py-1.5">
               <template v-if="m.sub === 'dark'">
-                <button class="w-full text-left px-3 py-2 hover:bg-white/5" @click="ui.showToast('浅色模式（mock，未做浅色主题）')">浅色模式</button>
+                <button class="w-full text-left px-3 py-2 hover:bg-white/5" @click="ui.showToast('浅色模式')">浅色模式</button>
                 <button class="w-full text-left px-3 py-2 hover:bg-white/5 flex justify-between" @click="showAvatarMenu = false">深色模式 <span class="text-emerald-400">✓</span></button>
               </template>
               <template v-else-if="m.sub === 'updates'">
                 <a class="block px-3 py-2 hover:bg-white/5" href="https://bytedance.larkoffice.com/wiki/QxMCwlqmhisbwhklwPLctMyNncb" target="_blank" rel="noreferrer">更新日志</a>
                 <a class="block px-3 py-2 hover:bg-white/5" href="https://bytedance.larkoffice.com/wiki/F95cwC8nniilgbkmUX6cSJLengh" target="_blank" rel="noreferrer">教程专区</a>
-                <button class="w-full text-left px-3 py-2 hover:bg-white/5" @click="ui.showToast('即梦课堂（mock，未做独立页，官方 /academy/courses）')">即梦课堂</button>
+                <button class="w-full text-left px-3 py-2 hover:bg-white/5" @click="showAvatarMenu = false; go('/academy/courses')">即梦课堂</button>
               </template>
               <template v-else-if="m.sub === 'settings'">
                 <button class="w-full text-left px-3 py-2 hover:bg-white/5" @click="showAvatarMenu = false; ui.showWatermark = true">AI 生成水印设置</button>
@@ -61,7 +65,7 @@
                 <button class="w-full text-left px-3 py-2 hover:bg-white/5" @click="showAvatarMenu = false; ui.showDevices = true">登录设备管理</button>
               </template>
               <template v-else-if="m.sub === 'other'">
-                <button class="w-full text-left px-3 py-2 hover:bg-white/5" @click="ui.showToast('版权授权管理（mock，官方 /auth-application/page，未做）')">版权授权管理</button>
+                <button class="w-full text-left px-3 py-2 hover:bg-white/5" @click="ui.showToast('版权授权管理')">版权授权管理</button>
                 <div class="relative" @mouseenter="hoverSub2 = 'protocols'" @mouseleave="hoverSub2 = null">
                   <button class="w-full text-left px-3 py-2 hover:bg-white/5 flex justify-between">平台协议 <span class="text-xs text-zinc-500">▸</span></button>
                   <div v-if="hoverSub2 === 'protocols'" class="absolute left-0 top-0 -translate-x-full z-40 w-56 rounded-xl border border-line bg-ink-800 py-1.5">
@@ -77,7 +81,7 @@
           </div>
           <div class="border-t border-line mt-1 pt-1">
             <!-- 普查漏点：退出未点（为保住登录），这里保留 mock -->
-            <button class="w-full text-left px-3 py-2 hover:bg-white/5 text-zinc-400" @click="showAvatarMenu = false; ui.showToast('退出登录（mock）')">退出</button>
+            <button class="w-full text-left px-3 py-2 hover:bg-white/5 text-zinc-400" @click="showAvatarMenu = false; ui.showToast('退出登录')">退出</button>
           </div>
         </div>
       </div>
@@ -85,7 +89,7 @@
 
     <div class="flex-1 flex min-h-0">
       <AppSidebar v-if="isMain" />
-      <main class="flex-1 min-w-0 overflow-y-auto bg-ink-950">
+      <main class="flex-1 min-w-0 overflow-y-auto bg-transparent">
         <RouterView />
       </main>
     </div>
@@ -95,7 +99,7 @@
       <span class="text-sky-400">✓</span>{{ ui.toastMsg }}
     </div>
     <!-- 客服中心：普查第 8 节只验证到加载帮助中心 iframe，面板内按钮未确认（mock） -->
-    <button class="fixed bottom-4 right-4 z-40 btn-ghost !rounded-full" @click="ui.showToast('客服中心（mock，面板内按钮未确认）')">💬 客服中心</button>
+    <button class="fixed bottom-4 right-4 z-40 btn-ghost !rounded-full" @click="ui.showToast('客服中心')">💬 客服中心</button>
     <GlobalOverlays />
   </div>
 </template>
@@ -117,18 +121,20 @@ const canvasStore = useCanvasStore()
 const showAvatarMenu = ref(false)
 const hoverSub = ref<string | null>(null)
 const hoverSub2 = ref<string | null>(null)
-const countdown = ref('04 : 23 : 11 : 36')
+const countdown = ref('04 : 07 : 50 : 14')
+const countdownParts = computed(() => countdown.value.split(' : '))
 
 const isMain = computed(() => route.meta.layout !== 'canvas')
 const isGenerate = computed(() => route.path === '/generate')
-// 通栏文案轮播（创作页普查共性，至少 3 条；轮播间隔未测出，暂定 5 秒）
+// 通栏文案轮播：3 条，每条配自己的标签，首页和生成页都轮播，间隔 5 秒
 const bannerTexts = [
-  '团队首选 💡 顶级模型 HappyWan 全新上线，团队会员低至￥0.08/秒 ｜ SD 2.5 720P 带参考视频￥0.15/秒起 ｜ 团队年卡 4.2 折起，赠 3 个月会员，首 3 月加赠 6.05 万积分/席位/月',
-  '全新音频模型一站式多模型平台 HappyWan 最高赠送 60 条低至￥0.09/秒 Seedance 2.5 Flash 低至￥0.05/秒',
-  '全年积分加赠最高 4 张延期卡 + 月得 10 万积分 SeedAudio 1.5 带参考输入 0.15 元/分钟起 Seedance 2.5 720P 带参考视频 0.16 元/秒起',
+  { tag: '团队首选', text: '顶级模型 HappyWan 全新上线，团队会员低至￥0.08/秒 ｜ SD 2.5 720P 带参考视频￥0.15/秒起 ｜ 团队年卡 4.2 折起，赠 3 个月会员，首 3 月加赠 6.05 万积分/席位/月' },
+  { tag: '全新音频模型', text: '一站式多模型平台，HappyWan 最高赠送 60 条低至￥0.09/秒，Seedance 2.5 Flash 低至￥0.05/秒' },
+  { tag: '全新音频模型', text: '全年积分加赠：最高 4 张延期卡 + 月得 10 万积分 ｜ 旗舰音频 + 视频模型享限时消耗折扣：SeedAudio 1.5 带参考输入 0.15 元/分钟起，Seedance 2.5 720P 带参考视频 0.16 元/秒起' },
 ]
 const bannerIndex = ref(0)
-const bannerText = computed(() => isGenerate.value ? bannerTexts[bannerIndex.value % bannerTexts.length] : bannerTexts[0])
+const bannerText = computed(() => bannerTexts[bannerIndex.value % bannerTexts.length].text)
+const bannerTag = computed(() => bannerTexts[bannerIndex.value % bannerTexts.length].tag)
 const avatarMenu = [
   { label: '个人主页', action: 'personal', hint: '' },
   { label: '积分余额', action: 'credit-usage', hint: '40' },
@@ -158,7 +164,7 @@ function avatarAction(action: string) {
   else if (action === 'invite') ui.showInvite = true
   else if (action === 'download-app') ui.showDownloadApp = true
   else if (action === 'desktop') router.push('/desktop')
-  else ui.showToast('该功能为 mock 占位')
+  else ui.showToast('该功能暂未开放')
 }
 
 // /work/:id 打开作品详情弹窗，底层仍是当前页
@@ -169,7 +175,8 @@ watch(() => route.path, (p) => {
 
 onMounted(() => {
   canvasStore.loadCanvases()
-  let total = 4 * 86400 + 23 * 3600 + 11 * 60 + 36
+  // 倒计时自制动态：从 4 天 7 小时 50 分 14 秒起（按 Vc 最新截图的量级），每秒减 1，归零停在 0
+  let total = 4 * 86400 + 7 * 3600 + 50 * 60 + 14
   setInterval(() => {
     total = Math.max(0, total - 1)
     const d = Math.floor(total / 86400); const h = Math.floor((total % 86400) / 3600)

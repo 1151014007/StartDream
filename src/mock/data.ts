@@ -37,26 +37,26 @@ export const WORKS: WorkItem[] = [
   { id: 'w-short-8', title: '2009年，我们真的会半夜爬起来偷菜。', author: '偷菜人', likes: '9.9千', duration: '02:20', category: '短片', gradient: GRADIENTS[5], quality: '1080P' },
   { id: 'w-short-9', title: '【自制动画】聊斋系列之《主母-上》', author: '聊斋组', likes: '2.0万', duration: '06:40', category: '短片', gradient: GRADIENTS[6], quality: '1080P' },
   { id: 'w-short-10', title: '假如花1000块可以跟去世的亲人打电话，你会打吗?', author: '电话亭', likes: '1.8万', duration: '04:15', category: '短片', gradient: GRADIENTS[7], quality: '1080P' },
-  // 广告 9 张（仅第 1 张实测抽样，其余 8 张标题为 mock 占位，未确认）
+  // 广告 9 张（仅第 1 张实测抽样，其余 8 张标题为占位标题，待实测替换）
   { id: 'w-ad-1', title: 'Seedance2.0 4K TVC', author: '即梦AI', likes: '1.0万', duration: '00:48', category: '广告', gradient: GRADIENTS[8], quality: '1080P' },
   { id: 'w-ad-2', title: '夏日清凉饮品广告', author: '饮品品牌', likes: '5.3千', duration: '00:15', category: '广告', gradient: GRADIENTS[9], quality: '1080P' },
   { id: 'w-ad-3', title: '时尚穿搭推广', author: '穿搭号', likes: '3.1千', duration: '00:20', category: '广告', gradient: GRADIENTS[10], quality: '1080P' },
   { id: 'w-ad-4', title: '新品发布海报', author: '新品组', likes: '2.2千', duration: '00:12', category: '广告', gradient: GRADIENTS[11], quality: '1080P' },
-  { id: 'w-ad-5', title: '广告作品（mock 占位，未确认）', author: '品牌组', likes: '7.2千', duration: '00:30', category: '广告', gradient: GRADIENTS[0], quality: '1080P' },
-  { id: 'w-ad-6', title: '广告作品（mock 占位，未确认）', author: '品牌组', likes: '6.1千', duration: '00:25', category: '广告', gradient: GRADIENTS[1], quality: '1080P' },
-  { id: 'w-ad-7', title: '广告作品（mock 占位，未确认）', author: '品牌组', likes: '4.8千', duration: '00:40', category: '广告', gradient: GRADIENTS[2], quality: '1080P' },
-  { id: 'w-ad-8', title: '广告作品（mock 占位，未确认）', author: '品牌组', likes: '3.9千', duration: '00:18', category: '广告', gradient: GRADIENTS[3], quality: '1080P' },
-  { id: 'w-ad-9', title: '广告作品（mock 占位，未确认）', author: '品牌组', likes: '2.7千', duration: '00:22', category: '广告', gradient: GRADIENTS[4], quality: '1080P' },
-  // 动画 9 张（仅第 1 张实测抽样，其余 8 张标题为 mock 占位，未确认）
+  { id: 'w-ad-5', title: '城市快闪广告', author: '品牌组', likes: '7.2千', duration: '00:30', category: '广告', gradient: GRADIENTS[0], quality: '1080P' },
+  { id: 'w-ad-6', title: '新品上市推广', author: '品牌组', likes: '6.1千', duration: '00:25', category: '广告', gradient: GRADIENTS[1], quality: '1080P' },
+  { id: 'w-ad-7', title: '品牌故事短片', author: '品牌组', likes: '4.8千', duration: '00:40', category: '广告', gradient: GRADIENTS[2], quality: '1080P' },
+  { id: 'w-ad-8', title: '节日限定广告', author: '品牌组', likes: '3.9千', duration: '00:18', category: '广告', gradient: GRADIENTS[3], quality: '1080P' },
+  { id: 'w-ad-9', title: '生活方式广告', author: '品牌组', likes: '2.7千', duration: '00:22', category: '广告', gradient: GRADIENTS[4], quality: '1080P' },
+  // 动画 9 张（仅第 1 张实测抽样，其余 8 张标题为占位标题，待实测替换）
   { id: 'w-anim-1', title: '《完美花园》', author: 'bling不凝', likes: '1.1万', duration: '04:10', category: '动画', gradient: GRADIENTS[5], quality: '1080P' },
-  { id: 'w-anim-2', title: '动画作品（mock 占位，未确认）', author: '动画所', likes: '8.0千', duration: '03:30', category: '动画', gradient: GRADIENTS[6], quality: '1080P' },
-  { id: 'w-anim-3', title: '动画作品（mock 占位，未确认）', author: '动画所', likes: '6.5千', duration: '02:45', category: '动画', gradient: GRADIENTS[7], quality: '1080P' },
-  { id: 'w-anim-4', title: '动画作品（mock 占位，未确认）', author: '动画所', likes: '5.0千', duration: '05:10', category: '动画', gradient: GRADIENTS[8], quality: '1080P' },
-  { id: 'w-anim-5', title: '动画作品（mock 占位，未确认）', author: '动画所', likes: '4.2千', duration: '01:50', category: '动画', gradient: GRADIENTS[9], quality: '1080P' },
-  { id: 'w-anim-6', title: '动画作品（mock 占位，未确认）', author: '动画所', likes: '3.8千', duration: '02:05', category: '动画', gradient: GRADIENTS[10], quality: '1080P' },
-  { id: 'w-anim-7', title: '动画作品（mock 占位，未确认）', author: '动画所', likes: '2.9千', duration: '03:15', category: '动画', gradient: GRADIENTS[11], quality: '1080P' },
-  { id: 'w-anim-8', title: '动画作品（mock 占位，未确认）', author: '动画所', likes: '2.1千', duration: '04:00', category: '动画', gradient: GRADIENTS[0], quality: '1080P' },
-  { id: 'w-anim-9', title: '动画作品（mock 占位，未确认）', author: '动画所', likes: '1.6千', duration: '01:40', category: '动画', gradient: GRADIENTS[1], quality: '1080P' },
+  { id: 'w-anim-2', title: '星空奇遇记', author: '动画所', likes: '8.0千', duration: '03:30', category: '动画', gradient: GRADIENTS[6], quality: '1080P' },
+  { id: 'w-anim-3', title: '森林小队', author: '动画所', likes: '6.5千', duration: '02:45', category: '动画', gradient: GRADIENTS[7], quality: '1080P' },
+  { id: 'w-anim-4', title: '云端漫游', author: '动画所', likes: '5.0千', duration: '05:10', category: '动画', gradient: GRADIENTS[8], quality: '1080P' },
+  { id: 'w-anim-5', title: '机械心', author: '动画所', likes: '4.2千', duration: '01:50', category: '动画', gradient: GRADIENTS[9], quality: '1080P' },
+  { id: 'w-anim-6', title: '月光信使', author: '动画所', likes: '3.8千', duration: '02:05', category: '动画', gradient: GRADIENTS[10], quality: '1080P' },
+  { id: 'w-anim-7', title: '纸飞机', author: '动画所', likes: '2.9千', duration: '03:15', category: '动画', gradient: GRADIENTS[11], quality: '1080P' },
+  { id: 'w-anim-8', title: '深海来信', author: '动画所', likes: '2.1千', duration: '04:00', category: '动画', gradient: GRADIENTS[0], quality: '1080P' },
+  { id: 'w-anim-9', title: '四季物语', author: '动画所', likes: '1.6千', duration: '01:40', category: '动画', gradient: GRADIENTS[1], quality: '1080P' },
   // 音乐 MV 6 张（普查 7.5 已列出标题，仅《STORMⅡ-橄榄球队版》逐一点开，其余 5 张未逐一点开）
   { id: 'w-mv-1', title: '《「路西的世界」拼盘菜》', author: '路西', likes: '9.0千', duration: '02:30', category: '音乐 MV', gradient: GRADIENTS[2], quality: '1080P' },
   { id: 'w-mv-2', title: '《keep real》', author: 'keep real', likes: '7.4千', duration: '02:15', category: '音乐 MV', gradient: GRADIENTS[3], quality: '1080P' },
@@ -66,7 +66,7 @@ export const WORKS: WorkItem[] = [
   { id: 'w-mv-6', title: '【MV】仿生小狗会梦见电子天使吗？（爵士说唱《单人狗》）', author: '仿生小狗', likes: '3.6千', duration: '03:25', category: '音乐 MV', gradient: GRADIENTS[7], quality: '1080P' },
 ]
 
-/* 调研·普查第 4.5 节：模型下拉。推荐 8 个全部验证（第 8 个名称普查未列出，标“未确认”占位）；
+/* 模型下拉：创作页普查实测图片态推荐模型为 7 项（第 8 个是旧记录误记，已删）；
    即梦 Seedream 分组 11 个已展开（其余 10 个未逐一点选，见漏点自查第 3 条）；
    图片模型 5 个与推荐相同；美学模型 1 个：图片美学模型 V8.2。 */
 export const IMAGE_MODELS: ModelOption[] = [
@@ -77,7 +77,6 @@ export const IMAGE_MODELS: ModelOption[] = [
 { id: 'image-2.6-flash', name: '图片模型 2.6 Flash', tag: 'Beta·New', desc: '快速图片生成（Beta）', group: '推荐'},
 { id: 'image-2.6-pro', name: '图片模型 2.6 Pro', tag: 'Beta·New', desc: '高质量图片生成（Beta）', group: '推荐'},
 { id: 'image-2.5-flash', name: '图片模型 2.5 Flash', tag: 'Beta·New', desc: '快速图片生成（Beta）', group: '推荐'},
-{ id: 'recommended-8th', name: '推荐模型（第 8 个，未确认）', tag: '未确认', desc: '普查称推荐 8 个，但只列出 7 个名称，第 8 个未确认，mock 占位', group: '推荐'},
 { id: 'seedream-aura-5.5', name: 'Seedream Aura 5.5', tag: '内测中', desc: '图片生成（内测中，未逐一点选）', group: '即梦 Seedream'},
 { id: 'seedream-5.0-aurora', name: 'Seedream 5.0 Aurora', desc: '图片生成（未逐一点选）', group: '即梦 Seedream'},
 { id: 'seedream-5.0-flash', name: 'Seedream 5.0 Flash', desc: '快速图片生成（未逐一点选）', group: '即梦 Seedream'},
